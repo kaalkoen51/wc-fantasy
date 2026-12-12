@@ -6644,7 +6644,16 @@ function matchdayPlan(o) {
   else if (o.inPlay) stage = "locked";
   else if (o.lineupOpen) stage = o.tradeOpen ? "transfers" : "lineup";
   else if (o.tradeOpen) stage = "transfers";
-  else if (o.tradeOpensAt != null && o.tradeOpensAt > o.nowMs) stage = "results";
+  /* "Results" only when the next thing to happen is the trade window opening.
+     If the next KICK-OFF comes first, the window that opens later is the one
+     after the round about to start, not after the one just finished -- which
+     is every round with no window before it: a midweek round followed by a
+     weekend one leaves no gap for one. The card read "Round complete, trade
+     window opens Tuesday" with line-ups locked and Matchweek 15 kicking off in
+     25 minutes. Reported from the app. */
+  else if (o.tradeOpensAt != null && o.tradeOpensAt > o.nowMs
+           && !(o.kickoffAt != null && o.kickoffAt > o.nowMs && o.kickoffAt < o.tradeOpensAt))
+    stage = "results";
   else stage = "locked";
 
   let deadlineAt = null, deadlineLabel = null, title = "", cta = null;

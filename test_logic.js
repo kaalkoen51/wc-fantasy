@@ -648,6 +648,19 @@ S.league = {};
   const rs = matchdayPlan({ ...base, tradeOpen: false, lineupOpen: false, tradeOpensAt: 8000 });
   check("matchday: waiting for the window to reopen → results",
     [rs.stage, rs.cta.act], ["results", "recap"]);
+  // ...and the same with a kick-off on the calendar after the window: still results.
+  const rs2 = matchdayPlan({ ...base, tradeOpen: false, lineupOpen: false,
+    tradeOpensAt: 8000, kickoffAt: 50000 });
+  check("matchday: a window that opens before the next kick-off → results", rs2.stage, "results");
+  /* Reported from the app: "Round complete, trade window opens Tue 15 Dec" with
+     line-ups locked and Matchweek 15 kicking off in 25 minutes. A midweek round
+     followed by a weekend one leaves no window between them, so the next window
+     to open is the one AFTER the round about to start. */
+  const noGap = matchdayPlan({ ...base, tradeOpen: false, lineupOpen: false,
+    tradeOpensAt: 90000, kickoffAt: 2500 });
+  check("matchday: a kick-off before the next window is a round about to start, not a finished one",
+    [noGap.stage, noGap.title, noGap.deadlineAt, noGap.deadlineLabel],
+    ["locked", "Lineups locked", 2500, "First kick-off"]);
   // Games in progress beats everything.
   check("matchday: live games win",
     matchdayPlan({ ...base, live: true, lineupOpen: true }).stage, "live");
